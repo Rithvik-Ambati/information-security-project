@@ -199,7 +199,7 @@ json.dump({"n_test": int(len(yt)), "attack_rate": float(yt.mean()),
            "per_class": per_class, "takeover": tk_rows, "fusion": fusion.name,
            "fusion_candidates": fusion_rows, "fpr_split": fpr_split, "drift": drift,
            "latency_ms": {"trust": t_trust, "risk": t_risk}},
-          open(os.path.join(pdir, "results.json"), "w"), indent=1)
-if os.path.abspath(pdir) == os.path.abspath(os.path.join(ROOT, "data", "processed")):
+          open(os.path.join(pdir, "results.json" if args.backend == "tfidf" else f"results_{args.backend}.json"), "w"), indent=1)
+if args.backend == "tfidf" and os.path.abspath(pdir) == os.path.abspath(os.path.join(ROOT, "data", "processed")):
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "results.md"), "w", encoding="utf-8").write(report)
