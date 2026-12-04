@@ -269,30 +269,34 @@ def fig10_score_distributions():
 @figure
 def fig11_shap_summary():
     import shap
-    cols = c.names + ["text_score", "anomaly"]
+    # Explain the behavioral model (profile/metadata/style features, no text score). In the combined risk
+    # model the gradient boosting splits almost only on the out-of-fold text score, so its SHAP plot is uninformative.
+    cols = c.names + ["anomaly"]
     sl = c.TEST
-    t = c.m.text.predict_proba(c.text[sl.start:sl.stop])[:, 1]
-    Xa = c.m._aug(c.X[sl], t)
+    Xa = np.column_stack([c.X[sl], c.m._anom(c.X[sl])])
     rng = np.random.default_rng(0)
     idx = rng.choice(len(Xa), min(1500, len(Xa)), replace=False)
-    ex = shap.TreeExplainer(c.m.gb)
+    ex = shap.TreeExplainer(c.b)
     sv = ex.shap_values(Xa[idx])
     plt.figure(figsize=(9, 7))
     shap.summary_plot(sv, Xa[idx], feature_names=cols, show=False, max_display=15)
-    plt.title("SHAP summary: what drives the risk score (test sample)")
-    save("fig11_shap_summary.png", "SHAP summary (beeswarm) of the behavioral risk model.")
-    i = np.where(at == "takeover")[0][0]
+    plt.title("SHAP summary: behavioral features (test sample)")
+    save("fig11_shap_summary.png", "SHAP summary (beeswarm) of the behavioral model: which sender-profile, metadata and style features push mail towards 'attack'.")
+    pb = c.b.predict_proba(Xa)[:, 1]
+    tk = np.where(at == "takeover")[0]
+    i = tk[np.argmax(pb[tk])]          # a valid-signature takeover the behavioral model flags most confidently
     xa = Xa[i:i + 1]
     e = shap.Explanation(values=ex.shap_values(xa)[0], base_values=float(np.ravel(ex.expected_value)[0]), data=xa[0], feature_names=cols)
     plt.figure(figsize=(9, 6))
     shap.plots.waterfall(e, show=False, max_display=12)
-    save("fig12_shap_waterfall_takeover.png", "SHAP waterfall for one account-takeover email: why it was scored high-risk despite a valid signature.")
-    imp = pd.Series(c.m.gb.feature_importances_, index=cols).sort_values(ascending=False)[:15][::-1]
+    save("fig12_shap_waterfall_takeover.png", "SHAP waterfall for one account-takeover email (valid DKIM signature): the behavioral evidence that makes it suspicious.")
+    imp = pd.Series(np.abs(ex.shap_values(Xa[idx])).mean(0), index=cols).sort_values(ascending=False)[:15][::-1]
     plt.figure(figsize=(8, 6))
     imp.plot(kind="barh", color="#0b5fa5")
-    plt.title("Risk model feature importance (gradient boosting)")
+    plt.xlabel("mean |SHAP value|")
+    plt.title("Behavioral feature importance")
     imp.to_csv(os.path.join(TAB, "feature_importance.csv"))
-    save("fig13_feature_importance.png", "Top-15 features of the behavioral risk model.")
+    save("fig13_feature_importance.png", "Top-15 behavioral features by mean absolute SHAP value (test sample).")
 
 
 @figure
