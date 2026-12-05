@@ -68,3 +68,8 @@ Full tables with 95% confidence intervals: `docs/results_multiseed.md`, `docs/re
 - `src/eval/` `full_eval.py`, `multiseed.py`, `adversarial.py`, `context.py`, `make_figures.py`
 - `src/data/` parsing, signing/attack generation, `bec.py`; `scripts/` data download/build, sample `.eml`, `.eml` analyzer
 - `demo/` Streamlit app and sample emails; `docs/` results, figures, tables, `REPORT_ASSETS.md`
+
+## Team
+- Sai Rithvik Ambati ([@Rithvik-Ambati](https://github.com/Rithvik-Ambati))
+- Samparna Pattanaik ([@Samparna1305](https://github.com/Samparna1305))
+- Samarth Gangam ([@samarth178](https://github.com/samarth178))
