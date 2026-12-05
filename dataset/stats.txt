@@ -1,0 +1,11 @@
+seed=42
+total=19287
+legit=15425
+tamper=968
+takeover=988
+lookalike=962
+spoof=944
+unsigned_legit=1221
+phish_unique_before_neardup=242 after=193
+key_rotations=67
+splits={'history': [0, 7714], 'train': [7714, 13500], 'test': [13500, 19287]}
